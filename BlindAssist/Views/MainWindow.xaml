@@ -1,0 +1,76 @@
+<Window x:Class="BlindAssist.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="盲人辅助物品识别系统"
+        Height="700" Width="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#1A1A2E"
+        KeyDown="Window_KeyDown">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Space" Command="{Binding CaptureAndRecognizeCommand}" />
+        <KeyBinding Key="F5" Command="{Binding ToggleCameraCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding StopSpeechCommand}" />
+    </Window.InputBindings>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Camera Feed -->
+        <Border Grid.Row="0" BorderBrush="#FFD700" BorderThickness="3" CornerRadius="8" Background="#0F0F23">
+            <Grid>
+                <Image Source="{Binding CurrentFrame}" Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                <TextBlock Text="摄像头未开启" FontSize="28" Foreground="#888888"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding IsCameraRunning, Converter={StaticResource InverseBoolToVisibility}}" />
+            </Grid>
+        </Border>
+
+        <!-- Recognition Result -->
+        <Border Grid.Row="1" Margin="0,15,0,0" Background="#16213E"
+                CornerRadius="8" Padding="20">
+            <TextBlock Text="{Binding ResultText}"
+                       FontSize="28" FontWeight="Bold"
+                       Foreground="#FFD700"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Status -->
+        <TextBlock Grid.Row="2" Margin="0,10,0,0"
+                   FontSize="14" Foreground="#AAAAAA" HorizontalAlignment="Center">
+            <Run Text="快捷键: 空格=识别 | F5=开关摄像头 | F1=标注工具 | F2=训练管理 | Esc=停止语音" />
+        </TextBlock>
+
+        <!-- Control Buttons -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal"
+                    HorizontalAlignment="Center" Margin="0,15,0,0">
+            <Button Content="📷 识别 (空格)"
+                    Command="{Binding CaptureAndRecognizeCommand}"
+                    Style="{StaticResource MainButtonStyle}"
+                    AutomationProperties.Name="拍照识别"
+                    TabIndex="1" />
+            <Button Content="🎥 摄像头 (F5)"
+                    Command="{Binding ToggleCameraCommand}"
+                    Style="{StaticResource MainButtonStyle}"
+                    AutomationProperties.Name="开关摄像头"
+                    TabIndex="2" />
+            <Button Content="✏️ 标注工具 (F1)"
+                    Command="{Binding OpenAnnotationCommand}"
+                    Style="{StaticResource MainButtonStyle}"
+                    AutomationProperties.Name="打开标注工具"
+                    TabIndex="3" />
+            <Button Content="🧠 训练管理 (F2)"
+                    Command="{Binding OpenTrainingCommand}"
+                    Style="{StaticResource MainButtonStyle}"
+                    AutomationProperties.Name="打开训练管理"
+                    TabIndex="4" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,167 @@
+<Window x:Class="BlindAssist.Views.AnnotationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="标注工具 - 盲人辅助物品识别"
+        Height="720" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#1A1A2E">
+
+    <Grid Margin="15">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="260" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: Image + Canvas -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" BorderBrush="#FFD700" BorderThickness="2"
+                    CornerRadius="6" Background="#0F0F23" ClipToBounds="True">
+                <Grid x:Name="ImageContainer">
+                    <Image x:Name="DisplayImage" Source="{Binding CurrentImage}"
+                           Stretch="Uniform" />
+                    <Canvas x:Name="AnnotationCanvas"
+                            Background="Transparent"
+                            MouseLeftButtonDown="Canvas_MouseLeftButtonDown"
+                            MouseMove="Canvas_MouseMove"
+                            MouseLeftButtonUp="Canvas_MouseLeftButtonUp" />
+                </Grid>
+            </Border>
+
+            <!-- Re-annotate indicator -->
+            <Border Grid.Row="1" Margin="0,8,0,0" Padding="8,4"
+                    Background="#4A1A1A" CornerRadius="4"
+                    Visibility="{Binding IsReAnnotating, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⚠ 重新标注模式 - 绘制新框后点击提交"
+                               FontSize="14" Foreground="#FF6B6B" VerticalAlignment="Center" />
+                    <Button Content="取消" Command="{Binding CancelReAnnotateCommand}"
+                            FontSize="12" MinHeight="28" MinWidth="50" Margin="15,0,0,0"
+                            Background="#333" Foreground="White" BorderBrush="#FF6B6B"
+                            Padding="8,2" />
+                </StackPanel>
+            </Border>
+
+            <!-- Image Controls -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                <Button Content="从相机捕获" Command="{Binding CaptureFromCameraCommand}"
+                        Style="{StaticResource MainButtonStyle}" FontSize="16" MinHeight="45"
+                        AutomationProperties.Name="从相机捕获图片" />
+                <Button Content="打开文件" Command="{Binding LoadFromFileCommand}"
+                        Style="{StaticResource MainButtonStyle}" FontSize="16" MinHeight="45"
+                        AutomationProperties.Name="从文件加载图片" />
+                <Button Content="清除标注" Command="{Binding ClearAnnotationsCommand}"
+                        Style="{StaticResource MainButtonStyle}" FontSize="16" MinHeight="45"
+                        AutomationProperties.Name="清除所有标注" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Middle: Object selection + Submit -->
+        <Grid Grid.Column="1" Margin="12,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="选择物体类别:" FontSize="18"
+                       Foreground="White" Margin="0,0,0,8" />
+
+            <ListBox Grid.Row="1" x:Name="ObjectList"
+                     ItemsSource="{Binding AvailableObjects}"
+                     SelectedItem="{Binding SelectedObject}"
+                     Background="#16213E" Foreground="White"
+                     FontSize="16" BorderBrush="#FFD700">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding ChineseName}" Padding="8,4" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Annotations Count -->
+            <TextBlock Grid.Row="2" Margin="0,10,0,0"
+                       FontSize="14" Foreground="#AAAAAA">
+                <Run Text="当前标注: " />
+                <Run Text="{Binding Annotations.Count, Mode=OneWay}" />
+                <Run Text=" 个" />
+            </TextBlock>
+
+            <!-- Status -->
+            <TextBlock Grid.Row="3" Text="{Binding StatusText}"
+                       FontSize="13" Foreground="#FFD700"
+                       TextWrapping="Wrap" Margin="0,8,0,0" />
+
+            <!-- Submit -->
+            <Button Grid.Row="4" Content="提交训练样本"
+                    Command="{Binding SubmitCommand}"
+                    Style="{StaticResource MainButtonStyle}"
+                    FontSize="16" MinHeight="48" Margin="0,12,0,0"
+                    AutomationProperties.Name="提交标注为训练样本" />
+        </Grid>
+
+        <!-- Right: Existing Samples List -->
+        <Grid Grid.Column="2" Margin="12,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="已录入样本:" FontSize="18"
+                       Foreground="White" Margin="0,0,0,8" />
+
+            <ListBox Grid.Row="1"
+                     ItemsSource="{Binding ExistingSamples}"
+                     SelectedItem="{Binding SelectedSample}"
+                     Background="#16213E" BorderBrush="#FFD700"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="60" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" BorderBrush="#555" BorderThickness="1"
+                                    Width="55" Height="55" CornerRadius="4"
+                                    Background="#222">
+                                <Image Source="{Binding Thumbnail}" Stretch="Uniform"
+                                       Margin="2" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="8,0,0,0"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="{Binding CreatedAtText}"
+                                           FontSize="12" Foreground="#CCCCCC" />
+                                <TextBlock Text="{Binding Id, StringFormat='ID: {0}'}"
+                                           FontSize="11" Foreground="#888888" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Sample Actions -->
+            <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                <Button Content="删除选中样本"
+                        Command="{Binding DeleteSampleCommand}"
+                        Style="{StaticResource MainButtonStyle}"
+                        FontSize="14" MinHeight="40"
+                        AutomationProperties.Name="删除选中的训练样本" />
+                <Button Content="重新框选"
+                        Command="{Binding ReAnnotateSampleCommand}"
+                        Style="{StaticResource MainButtonStyle}"
+                        FontSize="14" MinHeight="40"
+                        AutomationProperties.Name="重新标注选中样本" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

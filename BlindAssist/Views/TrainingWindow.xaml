@@ -1,0 +1,97 @@
+<Window x:Class="BlindAssist.Views.TrainingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="训练管理 - 盲人辅助物品识别"
+        Height="550" Width="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#1A1A2E">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0" Text="自定义物体管理" FontSize="24"
+                   FontWeight="Bold" Foreground="White" Margin="0,0,0,15" />
+
+        <!-- Object List -->
+        <Border Grid.Row="1" BorderBrush="#FFD700" BorderThickness="1" CornerRadius="6">
+            <ListView ItemsSource="{Binding CustomObjects}"
+                      SelectedItem="{Binding SelectedObject}"
+                      Background="#16213E" Foreground="White" FontSize="16"
+                      BorderThickness="0">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="英文名" Width="150"
+                                        DisplayMemberBinding="{Binding Name}" />
+                        <GridViewColumn Header="中文名" Width="150"
+                                        DisplayMemberBinding="{Binding ChineseName}" />
+                        <GridViewColumn Header="创建时间" Width="180"
+                                        DisplayMemberBinding="{Binding CreatedAt, StringFormat=yyyy-MM-dd HH:mm}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Border>
+
+        <!-- Sample count for selected -->
+        <TextBlock Grid.Row="2" Margin="0,10,0,0" FontSize="16" Foreground="#AAAAAA">
+            <Run Text="选中物体样本数: " />
+            <Run Text="{Binding SelectedObjectSampleCount, Mode=OneWay}" />
+        </TextBlock>
+
+        <!-- Add new object -->
+        <Grid Grid.Row="3" Margin="0,15,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0" Text="{Binding NewObjectName, UpdateSourceTrigger=PropertyChanged}"
+                     FontSize="16" Margin="0,0,8,0" Padding="8"
+                     Background="#16213E" Foreground="White" BorderBrush="#FFD700"
+                     AutomationProperties.Name="英文名称">
+                <TextBox.Style>
+                    <Style TargetType="TextBox">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Tag" Value="英文名 (如 water_cup)" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBox.Style>
+            </TextBox>
+            <TextBox Grid.Column="1" Text="{Binding NewObjectChineseName, UpdateSourceTrigger=PropertyChanged}"
+                     FontSize="16" Margin="0,0,8,0" Padding="8"
+                     Background="#16213E" Foreground="White" BorderBrush="#FFD700"
+                     AutomationProperties.Name="中文名称" />
+            <Button Grid.Column="2" Content="添加"
+                    Command="{Binding AddObjectCommand}"
+                    Style="{StaticResource MainButtonStyle}"
+                    FontSize="16" MinHeight="40" MinWidth="80"
+                    AutomationProperties.Name="添加新物体" />
+        </Grid>
+
+        <!-- Action Buttons -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,15,0,0">
+            <Button Content="删除选中" Command="{Binding DeleteObjectCommand}"
+                    Style="{StaticResource MainButtonStyle}"
+                    FontSize="16" MinHeight="45"
+                    AutomationProperties.Name="删除选中的物体" />
+            <Button Content="重新训练" Command="{Binding TrainCommand}"
+                    Style="{StaticResource MainButtonStyle}"
+                    FontSize="16" MinHeight="45"
+                    AutomationProperties.Name="重新训练模型" />
+        </StackPanel>
+
+        <!-- Status -->
+        <TextBlock Grid.Row="5" Text="{Binding StatusText}"
+                   FontSize="16" Foreground="#FFD700" Margin="0,10,0,0" />
+    </Grid>
+</Window>
